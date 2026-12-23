@@ -23,7 +23,6 @@ def artifactId
 def testingFarmRequestId
 def testingFarmResult
 def repoUrlAndRef
-def pipelineRepoUrlAndRef
 def hook
 def runUrl
 def requestPayload
@@ -70,9 +69,6 @@ pipeline {
                     if (!params.DIST_GIT_BRANCH) {
                         abort('DIST_GIT_BRANCH is missing')
                     }
-
-                    checkout scm
-                    pipelineRepoUrlAndRef = [url: "${getGitUrl()}", ref: "${getGitRef()}"]
                 }
                 sendMessage(type: 'queued', artifactId: artifactId, pipelineMetadata: pipelineMetadata, dryRun: isPullRequest())
             }
@@ -87,7 +83,11 @@ pipeline {
                     requestPayload = [
                         api_key: "${env.TESTING_FARM_API_KEY}",
                         test: [
-                            tmt: pipelineRepoUrlAndRef,
+                            tmt: [
+                                url: "https://forge.fedoraproject.org/ci/shared-tests",
+                                ref: "main",
+                                name: "rpminspect",
+                            ],
                         ],
                         environments: [
                             [
@@ -98,6 +98,8 @@ pipeline {
                                 tmt: [
                                     context: [
                                         "dist-git-branch": params.DIST_GIT_BRANCH,
+                                        initiator: "fedora-ci",
+                                        trigger: "build",
                                     ]
                                 ]
                             ]
