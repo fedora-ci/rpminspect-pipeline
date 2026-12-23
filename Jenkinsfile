@@ -85,7 +85,7 @@ pipeline {
                         test: [
                             tmt: [
                                 url: "https://forge.fedoraproject.org/ci/shared-tests",
-                                ref: "main",
+                                ref: "stg",
                                 name: "rpminspect",
                             ],
                         ],
